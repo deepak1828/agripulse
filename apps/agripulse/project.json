@@ -8,6 +8,7 @@
   "targets": {
     "build": {
       "executor": "@angular-architects/native-federation:build",
+      "defaultConfiguration": "production",
       "options": {
         "cacheExternalArtifacts": true,
         "tsConfig": "apps/agripulse/tsconfig.federation.json"
@@ -20,8 +21,7 @@
           "target": "agripulse:esbuild:development",
           "dev": true
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-architects/native-federation:build",
@@ -111,6 +111,9 @@
       },
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
+      "options": {
+        "port": 4200
+      },
       "configurations": {
         "production": {
           "buildTarget": "agripulse:esbuild:production"
@@ -118,9 +121,6 @@
         "development": {
           "buildTarget": "agripulse:esbuild:development"
         }
-      },
-      "options": {
-        "port": 4200
       }
     }
   }
