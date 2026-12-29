@@ -7,8 +7,61 @@
   "tags": [],
   "targets": {
     "build": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "cacheExternalArtifacts": true,
+        "tsConfig": "apps/agripulse/tsconfig.federation.json"
+      },
+      "configurations": {
+        "production": {
+          "target": "agripulse:esbuild:production"
+        },
+        "development": {
+          "target": "agripulse:esbuild:development",
+          "dev": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "target": "agripulse:serve-original:development",
+        "tsConfig": "apps/agripulse/tsconfig.federation.json",
+        "rebuildDelay": 500,
+        "cacheExternalArtifacts": true,
+        "dev": true,
+        "devServer": true,
+        "port": 0
+      }
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "watch": false
+      }
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": [
+        "build"
+      ],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "agripulse:build",
+        "port": 4200,
+        "staticFilePath": "dist/apps/agripulse/browser",
+        "spa": true
+      }
+    },
+    "esbuild": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/agripulse",
@@ -21,7 +74,12 @@
             "input": "apps/agripulse/public"
           }
         ],
-        "styles": ["apps/agripulse/src/styles.scss"]
+        "styles": [
+          "apps/agripulse/src/styles.scss"
+        ],
+        "polyfills": [
+          "es-module-shims"
+        ]
       },
       "configurations": {
         "production": {
@@ -46,7 +104,7 @@
         }
       }
     },
-    "serve": {
+    "serve-original": {
       "continuous": true,
       "readyWhen": {
         "signal": true
@@ -55,31 +113,14 @@
       "defaultConfiguration": "development",
       "configurations": {
         "production": {
-          "buildTarget": "agripulse:build:production"
+          "buildTarget": "agripulse:esbuild:production"
         },
         "development": {
-          "buildTarget": "agripulse:build:development"
+          "buildTarget": "agripulse:esbuild:development"
         }
-      }
-    },
-    "test": {
-      "executor": "@angular/build:unit-test",
-      "options": {
-        "watch": false
-      }
-    },
-    "serve-static": {
-      "continuous": true,
-      "readyWhen": {
-        "signal": true
       },
-      "dependsOn": ["build"],
-      "executor": "@nx/web:file-server",
       "options": {
-        "buildTarget": "agripulse:build",
-        "port": 4200,
-        "staticFilePath": "dist/apps/agripulse/browser",
-        "spa": true
+        "port": 4200
       }
     }
   }
